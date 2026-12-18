@@ -1,0 +1,324 @@
+/* 以课表本身为主，系统栏和底部手势区由设备绘制。 */
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", system-ui, sans-serif;
+  color: #071710;
+  --ink: #053723;
+  --green: #00884a;
+  --muted: #515e58;
+  --line: #c8dad3;
+  --wash: #e6fbf2;
+  --mint: #d1ffea;
+  --side: clamp(6px, 1.75vw, 16px);
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+body {
+  background: linear-gradient(180deg, #d8fff1, #f1fff9 48%, white) top / 100% 215px no-repeat white;
+}
+button, input { font: inherit; color: inherit; }
+button {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 100px;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active { transform: scale(.95); }
+button:focus-visible, input:focus-visible {
+  outline: 3px solid #0b885d;
+  outline-offset: 2px;
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+}
+.page {
+  width: min(100%, 860px);
+  margin-inline: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 14px) max(env(safe-area-inset-right), var(--side))
+    calc(env(safe-area-inset-bottom) + 12px) max(env(safe-area-inset-left), var(--side));
+}
+.toolbar, .dialog-heading {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.toolbar { padding-inline: 11px 2px; }
+h1 {
+  margin-right: auto;
+  color: #06130d;
+  font-size: clamp(1.85rem, 8.7vw, 2.2rem);
+  line-height: 1.25;
+  letter-spacing: .02em;
+  font-weight: 780;
+}
+#today {
+  font-size: 1.025rem;
+  font-weight: 600;
+  padding-inline: 17px;
+  position: relative;
+  isolation: isolate;
+  color: #07542d;
+}
+#today::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  background: white;
+  border-radius: inherit;
+  box-shadow: 0 3px 12px #0b5c3e1a, 0 1px 3px #07351d08;
+  z-index: -1;
+}
+.gear { width: 27px; height: 27px; stroke-width: 1.95; }
+.week-picker {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 54px;
+  margin: 16px auto 20px;
+  max-width: 520px;
+  color: var(--ink);
+}
+.summary {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#week-label {
+  margin-inline: 24%;
+  font-size: clamp(1.6rem, 7.6vw, 2rem);
+  line-height: 44px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#week-label.term-status { font-size: min(1.6rem, 8.5vw); }
+#date-range {
+  margin-top: 2px;
+  color: #48554e;
+  font-size: clamp(.91rem, 4.15vw, 1.075rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+#date-range span { white-space: nowrap; }
+#week-label[hidden] + #date-range {
+  margin: 0 47px;
+  font-weight: 650;
+  font-size: clamp(.92rem, 4.5vw, 1.25rem);
+  color: var(--ink);
+}
+#week-label[hidden] + .cross-year { font-size: clamp(.8rem, 3.95vw, 1.125rem); }
+.arrow {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  top: calc(50% - 22px);
+}
+.arrow::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+.arrow svg { position: relative; width: 23px; height: 23px; stroke-width: 2.55; }
+#previous { left: 0; }
+#next { right: 0; }
+.week-picker:has(#week-label:not([hidden])) .arrow { top: 0; }
+.week-picker:has(#week-label:not([hidden])) #previous { left: 12%; }
+.week-picker:has(#week-label:not([hidden])) #next { right: 12%; }
+
+/* 表头与空格共用列宽，靠内容设置最小行高，剩余空间均分。 */
+.grid-frame {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 15px;
+  border: 1px solid #bfd4cb;
+  background: white;
+}
+table {
+  flex: 1 0 auto;
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.time-column { width: clamp(51px, 15.4vw, 78px); }
+th, td { padding: 0; text-align: center; }
+tr > * + * { border-left: 1px solid var(--line); }
+thead th {
+  height: clamp(60px, 8.5vh, 74px);
+  font-weight: 550;
+  font-size: min(4.6vw, clamp(.78rem, 3.45vw, .95rem));
+  padding-block: 6px;
+}
+.clock { width: 24px; height: 24px; color: var(--ink); margin: auto; }
+thead time {
+  display: grid;
+  place-items: center;
+  margin: 2px auto 0;
+  aspect-ratio: 1;
+  width: min(94%, 1.83em);
+  font-size: clamp(1rem, 4.45vw, 1.14rem);
+  font-weight: 720;
+  line-height: 1;
+}
+th[aria-current="date"], .is-today { background: var(--wash); }
+th[aria-current="date"] { color: #007942; font-weight: 700; }
+th[aria-current="date"] time {
+  color: white;
+  background: var(--green);
+  border-radius: 50%;
+}
+tbody tr > * { border-top: 1px solid var(--line); }
+tbody tr { height: 20%; }
+tbody td { position: relative; }
+tbody td::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: repeating-linear-gradient(to right, #d9e7e1 0 4px, transparent 4px 7px);
+}
+.is-today::after {
+  background: repeating-linear-gradient(to right, #c0e7d6 0 4px, transparent 4px 7px);
+}
+.period {
+  display: grid;
+  gap: clamp(3px, .56vh, 6px);
+  padding-block: 8px;
+  font-weight: 450;
+  font-size: clamp(.76rem, 3.5vw, .93rem);
+  color: var(--muted);
+  line-height: 1.2;
+}
+.period strong {
+  color: var(--ink);
+  font-size: clamp(1rem, 4.74vw, 1.25rem);
+  font-weight: 720;
+  letter-spacing: -.025em;
+}
+
+/* 学期设置在手机上以底部面板打开。 */
+body:has(dialog[open]) { overflow: hidden; }
+dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 460px);
+  max-width: 100%;
+  max-height: 94vh;
+  max-height: 94dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 -6px 40px #002e1f15;
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: #03251c52; }
+form {
+  padding: 16px 22px calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(#edfff7, #fff 30%);
+}
+h2 { font-size: 1.35rem; }
+#cancel-settings { color: #056b44; margin-left: auto; }
+.field { margin-top: 18px; }
+label { display: block; margin-bottom: 9px; font-weight: 600; }
+input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid #b8d1c6;
+  background: white;
+  padding: 0 12px;
+  color: #0b291d;
+  font-size: max(16px, 1rem);
+  text-align: left;
+}
+input[type="date"] { -webkit-appearance: none; appearance: none; }
+input::-webkit-date-and-time-value { text-align: left; }
+.week-input { position: relative; }
+.week-input span {
+  position: absolute;
+  inset: 0 14px 0 auto;
+  display: grid;
+  align-items: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+#term-weeks { padding-right: 44px; }
+input[aria-invalid=true] { border-color: #b21b17; }
+form p { font-size: .84rem; line-height: 1.55; color: var(--muted); }
+#start-tip { margin-top: 7px; }
+#settings-error:not(:empty) { margin-top: 12px; color: #a51b19; }
+#save-settings {
+  width: 100%;
+  margin: 24px 0 10px;
+  min-height: 50px;
+  color: white;
+  background: #007b46;
+  font-weight: 650;
+  border-radius: 14px;
+}
+.privacy { text-align: center; }
+#notice:not(:empty) {
+  pointer-events: none;
+  position: fixed;
+  inset: auto 0 calc(env(safe-area-inset-bottom) + 20px);
+  width: fit-content;
+  max-width: 90%;
+  margin: auto;
+  padding: 12px 17px;
+  border-radius: 14px;
+  color: white;
+  background: var(--ink);
+  font-size: .93rem;
+}
+
+@media (min-width: 560px) {
+  .page { padding-block: 24px; }
+  .week-picker { margin-block: 16px 24px; }
+  dialog { inset: 0; margin: auto; border-radius: 24px; }
+  form { padding: 20px 26px 24px; }
+}
+@media (max-height: 700px) {
+  .page { padding-top: calc(env(safe-area-inset-top) + 6px); padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
+  .week-picker { margin-block: 5px 10px; }
+  thead th { height: 54px; padding-block: 4px; }
+  .period { padding-block: 5px; gap: 2px; }
+}
+@media (hover:hover) {
+  button:hover { filter: brightness(.96); }
+  #settings-button:hover { background: #ffffffa1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: transform .14s, background .14s; }
+  dialog[open] { animation: open-panel .18s ease-out; }
+  @keyframes open-panel {
+    from { opacity: .6; transform: translateY(14px); }
+  }
+}

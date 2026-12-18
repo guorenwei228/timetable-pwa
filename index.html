@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d8fff1">
+  <meta name="description" content="按教学周管理课程和个人安排，可排整节或单个小节，支持离线使用。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="课程表">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>课程表</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/courses.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="toolbar">
+        <h1>课程表</h1>
+        <button id="today" type="button">今天</button>
+        <button id="settings-button" type="button" aria-label="学期设置" aria-haspopup="dialog" aria-controls="settings-dialog">
+          <svg class="gear" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M9.65 3.25 10.2 1.6h3.6l.55 1.65.42 1.05 1.75.73 1.05-.46 1.55-.76 2.47 2.5-.75 1.55-.48 1.05.74 1.75 1.05.42 1.6.55v3.55l-1.6.55-1.05.42-.74 1.75.48 1.05.75 1.55-2.47 2.47-1.55-.75-1.05-.48-1.75.74-.42 1.05-.55 1.6h-3.6l-.55-1.6-.42-1.05-1.75-.74-1.05.48-1.55.75-2.47-2.47.75-1.55.48-1.05-.74-1.75-1.05-.42-1.6-.55v-3.55l1.6-.55 1.05-.42.74-1.75-.48-1.05-.75-1.55 2.47-2.5 1.55.76 1.05.46 1.75-.73Z" transform="translate(1.2 -.1) scale(.9)"/>
+            <circle cx="12" cy="12" r="3.65"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="week-picker" aria-label="切换周">
+        <button type="button" class="arrow" id="previous" aria-label="上一周">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg>
+        </button>
+        <div class="summary" aria-live="polite" aria-atomic="true">
+          <div id="week-label" hidden></div>
+          <div id="date-range"></div>
+        </div>
+        <button type="button" class="arrow" id="next" aria-label="下一周">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <noscript>请在浏览器中启用 JavaScript 以查看课程表。</noscript>
+    <div class="grid-frame">
+      <table id="timetable" aria-label="每周课程表" aria-describedby="date-range">
+        <colgroup><col class="time-column"><col span="7"></colgroup>
+        <thead>
+          <tr>
+            <th scope="col" aria-label="时间与节次">
+              <svg class="clock" aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12h4.5"/>
+              </svg>
+            </th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" novalidate>
+      <div class="dialog-heading">
+        <h2 id="settings-title">学期设置</h2>
+        <button type="button" id="cancel-settings" autofocus>取消</button>
+      </div>
+      <p id="settings-context" hidden>先设置学期，保存后继续添加课程。</p>
+      <div class="field">
+        <label for="term-start">第 1 周的周一</label>
+        <input id="term-start" name="start" type="date" min="0001-01-01" max="9999-12-31" required aria-describedby="start-tip">
+        <p id="start-tip">从这一天起，每过一个周一，教学周加一。</p>
+      </div>
+      <div class="field">
+        <label for="term-weeks">学期总周数</label>
+        <div class="week-input">
+          <input id="term-weeks" name="weeks" type="text" inputmode="numeric" pattern="[0-9]+" placeholder="例如 20" required autocomplete="off">
+          <span aria-hidden="true">周</span>
+        </div>
+      </div>
+      <p id="settings-error" role="alert"></p>
+      <p id="term-change" hidden>更改开学日期会切换课表。切回原日期，仍可查看原来的课程。</p>
+      <button id="save-settings" type="submit">保存设置</button>
+      <p class="privacy">设置仅保存在此设备上</p>
+    </form>
+  </dialog>
+
+  <dialog id="course-dialog" aria-labelledby="course-title">
+    <form id="course-form" novalidate autocomplete="off">
+      <div class="dialog-heading">
+        <h2 id="course-title" tabindex="-1" autofocus>添加课程</h2>
+        <button type="button" id="cancel-course">取消</button>
+      </div>
+      <p id="course-hint" hidden></p>
+      <div class="course-details">
+        <label>课程名称<input id="course-name" type="text" required placeholder="请输入课程名称" enterkeyhint="next"></label>
+        <label>上课地点<input id="course-location" type="text" placeholder="选填" enterkeyhint="done"></label>
+      </div>
+      <section class="course-section" aria-labelledby="day-title">
+        <h3 id="day-title">上课星期</h3>
+        <div id="course-days" class="choices" role="group" aria-labelledby="day-title"></div>
+      </section>
+      <section class="course-section" aria-labelledby="period-title">
+        <h3 id="period-title">上课节次</h3>
+        <div id="course-periods" class="choices" role="group" aria-label="选择大节"></div>
+        <div id="course-parts" class="choices" role="group" aria-label="选择具体小节"></div>
+        <div class="time-hint">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6.5V12h4.5"/></svg>
+          <span id="course-time" aria-live="polite"></span>
+        </div>
+      </section>
+      <section class="course-section" aria-labelledby="weeks-title">
+        <h3 id="weeks-title">上课周次 <span id="course-count" aria-live="polite"></span></h3>
+        <div class="week-fields">
+          <select id="start-week" aria-label="起始周"></select>
+          <span>至</span>
+          <select id="end-week" aria-label="结束周"></select>
+        </div>
+      </section>
+      <section class="course-section palette" aria-labelledby="color-title">
+        <h3 id="color-title">课程颜色</h3>
+        <div id="course-colors" class="choices" role="group" aria-labelledby="color-title"></div>
+      </section>
+      <p id="course-error" role="alert"></p>
+      <button type="submit" id="save-course">保存课程</button>
+      <button type="button" id="delete-course" hidden>删除课程</button>
+      <section id="delete-panel" aria-labelledby="delete-title" hidden>
+        <h3>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+          <span id="delete-title"></span>
+        </h3>
+        <p id="delete-description"></p>
+        <div>
+          <button type="button" id="cancel-delete">取消删除</button>
+          <button type="button" id="confirm-delete" aria-describedby="delete-title delete-description">确认删除</button>
+        </div>
+      </section>
+    </form>
+  </dialog>
+
+  <div id="notice" role="status"></div>
+</body>
+</html>
