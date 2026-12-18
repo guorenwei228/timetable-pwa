@@ -244,7 +244,6 @@ form {
 }
 h2 { font-size: 1.35rem; }
 #cancel-settings { color: #056b44; margin-left: auto; }
-.field { margin-top: 18px; }
 label { display: block; margin-bottom: 9px; font-weight: 600; }
 input {
   display: block;
@@ -275,15 +274,6 @@ input[aria-invalid=true] { border-color: #b21b17; }
 form p { font-size: .84rem; line-height: 1.55; color: var(--muted); }
 #start-tip { margin-top: 7px; }
 #settings-error:not(:empty) { margin-top: 12px; color: #a51b19; }
-#save-settings {
-  width: 100%;
-  margin: 24px 0 10px;
-  min-height: 50px;
-  color: white;
-  background: #007b46;
-  font-weight: 650;
-  border-radius: 14px;
-}
 .privacy { text-align: center; }
 #notice:not(:empty) {
   pointer-events: none;

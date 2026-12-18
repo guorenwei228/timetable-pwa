@@ -42,7 +42,7 @@ export function saveTerm(term) {
   }
 }
 
-export function bindSettings(getTerm, onSave) {
+export function bindSettings(getTerm, onSave, preparePanel) {
   const dialog = document.querySelector('#settings-dialog')
   const form = document.querySelector('#settings-form')
   const { start, weeks } = form.elements
@@ -66,7 +66,9 @@ export function bindSettings(getTerm, onSave) {
     document.querySelector('#settings-context').hidden = !continuation
     changeHint.hidden = true
     clearError()
+    preparePanel(Boolean(continuation))
     dialog.showModal()
+    dialog.scrollTop = 0
   }
   document.querySelector('#settings-button').addEventListener('click', () => openSettings())
   start.addEventListener('input', () => {

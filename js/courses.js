@@ -73,7 +73,7 @@ export function courseKey(start) {
 }
 
 // 学期长度可能调整。读取时保留原有周次，只在编辑时校验当前学期上限。
-function validList(courses) {
+export function validList(courses) {
   if (!Array.isArray(courses)) return false
   const seen = new Set()
   const checked = []

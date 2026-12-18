@@ -3,6 +3,7 @@ import { createTimetable } from './timetable.js'
 import { bindSettings, loadTerm, storageKey } from './settings.js'
 import { courseKey, loadCourses, saveCourses } from './courses.js'
 import { createCourseEditor } from './course-editor.js'
+import { bindPreferences } from './preferences.js'
 
 const render = createTimetable(document.querySelector('#timetable'), openSlot)
 const editCourse = createCourseEditor(commitCourse)
@@ -45,13 +46,31 @@ function notify(message) {
   noticeTimer = setTimeout(() => { notice.textContent = '' }, 5000)
 }
 
+let beforeRestore
+const preparePanel = bindPreferences(undo => {
+  term = loadTerm()
+  records = loadCourses(term?.start)
+  if (undo) selected = beforeRestore
+  else {
+    beforeRestore = selected
+    selected = null
+    // 恢复往期课表时直接进入有课程的教学周，避免误以为导入了空表。
+    const week = viewedWeek()
+    if (term && (week < 1 || week > term.weeks)) {
+      const starts = records.courses.map(course => course.startWeek).filter(w => w <= term.weeks)
+      selected = addDays(term.start, 7 * ((starts.length ? Math.min(...starts) : 1) - 1))
+    }
+  }
+  refresh()
+}, notify)
+
 const openSettings = bindSettings(() => term, (updated, saved) => {
   term = updated
   records = loadCourses(term.start)
   refresh()
   if (!saved) notify('无法保存到本机，学期设置仅在当前页面有效。')
   else if (records.error) notify(records.error)
-})
+}, preparePanel)
 
 function viewedWeek() {
   return termWeek(selected ?? mondayOf(localDay()), term)
@@ -98,9 +117,3 @@ document.addEventListener('visibilitychange', () => {
 })
 refresh()
 if (records.error) notify(records.error)
-
-if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {
-    notify('离线功能暂不可用，请联网后重新打开。')
-  })
-}
