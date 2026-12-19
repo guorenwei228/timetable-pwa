@@ -38,6 +38,25 @@ export function coursesForWeek(courses, week) {
   return courses.filter(course => course.startWeek <= week && week <= course.endWeek)
 }
 
+// 目标大格全空时沿用原时长和前后位置，半空时只能选中可用小节。
+export function preparePaste(source, target, week, termWeeks, courses) {
+  const { name, location, color, startWeek, endWeek } = source
+  const { day, period } = target
+  const part = target.part === 'full' ? source.part : target.part
+  const record = {
+    id: crypto.randomUUID(), name, location, day, period, part, startWeek, endWeek, color,
+  }
+  // 用新 ID 校验整个周次区间，不能因当前周有空位或与原课同名而跳过冲突。
+  const issue = validateCourse(record, termWeeks, courses)
+  const hints = []
+  if (source.part === 'full' && part !== 'full') {
+    hints.push(`仅第${slot(period, part).label}节空闲，请确认是否改为45分钟。`)
+  }
+  if (endWeek > termWeeks) hints.push('学期已缩短，请重新选择结束周。')
+  else if (week < startWeek || week > endWeek) hints.push('当前查看周不在原课周次内，请确认粘贴周次。')
+  return { record, hint: hints.join(''), error: issue?.error }
+}
+
 export function validateCourse(course, termWeeks, courses = []) {
   if (typeof course?.name !== 'string' || !course.name.trim()) {
     return { field: 'name', error: '请填写课程名称。' }
@@ -102,11 +121,16 @@ export function loadCourses(start) {
   return { courses: [], error: '本机课程数据损坏，已保留原始数据。' }
 }
 
-export function saveCourses(start, courses) {
-  if (!start || !validList(courses) || loadCourses(start).error) return false
+export function saveCourses(start, courses, expected) {
+  if (!start || !validList(courses)) return false
+  // storage 通知可能尚未送达，保存和撤销都要复核编辑所依据的原表。
+  const current = loadCourses(start)
+  if (current.error || (expected && JSON.stringify(current.courses) !== JSON.stringify(expected))) return false
   try {
-    localStorage.setItem(courseKey(start), JSON.stringify(courses))
-    return true
+    const key = courseKey(start)
+    const value = JSON.stringify(courses)
+    localStorage.setItem(key, value)
+    return localStorage.getItem(key) === value
   } catch {
     return false
   }

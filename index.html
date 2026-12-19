@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#d8fff1">
-  <meta name="app-version" content="0.3.0">
+  <meta name="app-version" content="0.4.0">
   <meta name="description" content="按教学周管理课程和个人安排，可排整节或单个小节，支持离线使用。">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="课程表">
@@ -47,6 +47,17 @@
     </header>
 
     <noscript>请在浏览器中启用 JavaScript 以查看课程表。</noscript>
+    <div id="copy-bar" hidden>
+      <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="8" width="14" height="14" rx="3"/>
+        <path d="M8 8V5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3"/>
+      </svg>
+      <div class="copy-instructions" role="status">
+        <strong id="copy-title"></strong>
+        <span>点空白格粘贴</span>
+      </div>
+      <button type="button" id="end-copy">结束复制</button>
+    </div>
     <div class="grid-frame">
       <table id="timetable" aria-label="每周课程表" aria-describedby="date-range">
         <colgroup><col class="time-column"><col span="7"></colgroup>
@@ -61,6 +72,10 @@
         </thead>
         <tbody></tbody>
       </table>
+    </div>
+    <div id="paste-feedback" hidden>
+      <span id="paste-status" role="status"></span>
+      <button type="button" id="undo-paste" aria-label="撤销最近一次粘贴">撤销</button>
     </div>
   </main>
 
@@ -193,6 +208,13 @@
       </section>
       <p id="course-error" role="alert"></p>
       <button type="submit" id="save-course">保存课程</button>
+      <button type="button" id="copy-course" hidden>
+        <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="8" y="8" width="14" height="14" rx="3"/>
+          <path d="M8 16H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/>
+        </svg>
+        复制课程
+      </button>
       <button type="button" id="delete-course" hidden>删除课程</button>
       <section id="delete-panel" aria-labelledby="delete-title" hidden>
         <h3>

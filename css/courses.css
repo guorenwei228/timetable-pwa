@@ -45,6 +45,7 @@
   background-color: var(--tint);
   border: 1px solid var(--edge);
 }
+.course-card.copy-source::before { border: 2px dashed #007747; }
 .course-card strong, .course-card small {
   width: 100%;
   display: -webkit-box;
@@ -250,13 +251,31 @@
   border-radius: 9px;
   overflow-wrap: anywhere;
 }
+.copy-icon { width: 22px; height: 22px; flex: none; }
+#copy-course {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 9px;
+  width: 100%;
+  background: #dff8ee;
+  color: #007747;
+  font-size: 1.07rem;
+  font-weight: 650;
+  border-radius: 14px;
+}
 #delete-course {
   margin-top: 8px;
   width: 100%;
   font-weight: 550;
   color: #bd2a29;
 }
-#course-dialog.editing { --space: 16px; }
+#course-dialog.editing { --space: 12px; }
+.editing #course-form { padding-block: 12px calc(14px + env(safe-area-inset-bottom)); }
+.editing #course-form h3 { margin-bottom: 7px; }
+.editing .course-details { margin-top: 10px; }
+.editing #save-course { min-height: 46px; margin-top: 12px; }
 .editing .palette { display: flex; gap: 6px; align-items: center; }
 #course-dialog.editing .palette h3 { margin: 0; }
 .editing #course-colors { flex: 1; }
@@ -316,4 +335,85 @@
   .course-details { margin-top: 6px; }
   #course-form h3 { margin-bottom: 5px; }
   #course-parts, .time-hint { margin-top: 7px; }
+}
+
+/* 预留反馈条空间，连续点选时网格不随撤销按钮出现或消失而跳动。 */
+.page:has(#copy-bar:not([hidden])) {
+  --feedback-gap: max(6px, 12px - env(safe-area-inset-bottom));
+  height: 100dvh;
+  padding-block: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+}
+.page:has(#copy-bar:not([hidden])) .week-picker {
+  margin-block: max(4px, 13px - env(safe-area-inset-top)) 10px;
+}
+/* 矮屏可在表格内纵向滚动，保留星期、复制来源提示和撤销入口。 */
+#copy-bar:not([hidden]) ~ .grid-frame {
+  flex: 1 1 auto;
+  min-height: 165px;
+  overflow-y: auto;
+  scroll-padding-top: 68px;
+}
+#copy-bar:not([hidden]) ~ .grid-frame thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white;
+  box-shadow: 0 1px var(--line);
+}
+.page:has(#copy-bar:not([hidden])) thead th { height: 63px; }
+#copy-bar:not([hidden]) ~ .grid-frame:has(+ #paste-feedback[hidden]) {
+  margin-bottom: calc(44px + var(--feedback-gap));
+}
+#copy-bar, #paste-feedback {
+  display: flex;
+  align-items: center;
+  flex: none;
+  color: var(--ink);
+  border-radius: 14px;
+  font-size: .93rem;
+}
+#copy-bar {
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 5px 10px 5px 14px;
+  background: #dcfbee;
+}
+#copy-bar .copy-icon { width: 24px; height: 24px; }
+.copy-instructions { flex: 1; min-width: 0; line-height: 1.42; }
+.copy-instructions strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.copy-instructions span { font-size: .85rem; color: #375b4b; }
+#end-copy { padding-inline: 14px; font-size: inherit; font-weight: 650; }
+#paste-feedback {
+  min-height: 44px;
+  margin-top: var(--feedback-gap);
+  padding: 0 10px 0 18px;
+  gap: 6px;
+  background: var(--ink);
+  color: white;
+  font-weight: 550;
+}
+#paste-status { padding-block: 6px; }
+#undo-paste {
+  color: #83f7cd;
+  margin-left: auto;
+  font-size: 1rem;
+  font-weight: 650;
+  min-width: 48px;
+}
+@media (max-height: 740px), (max-width: 360px) {
+  .page:has(#copy-bar:not([hidden])) {
+    --feedback-gap: 6px;
+    padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom));
+  }
+  .page:has(#copy-bar:not([hidden])) .week-picker { margin-block: 3px 6px; }
+  .page:has(#copy-bar:not([hidden])) thead th { height: 53px; }
+  #copy-bar { gap: 7px; padding: 3px 7px 3px 9px; font-size: .85rem; }
+  #copy-bar .copy-icon { width: 19px; height: 19px; }
+  #end-copy { padding-inline: 9px; }
+  #paste-feedback { padding-inline: 10px 4px; font-size: .84rem; }
 }

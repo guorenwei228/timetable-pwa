@@ -71,7 +71,7 @@ h1 {
   letter-spacing: .02em;
   font-weight: 780;
 }
-#today {
+#today, #end-copy {
   font-size: 1.025rem;
   font-weight: 600;
   padding-inline: 17px;
@@ -79,7 +79,7 @@ h1 {
   isolation: isolate;
   color: #07542d;
 }
-#today::before {
+#today::before, #end-copy::before {
   content: "";
   position: absolute;
   inset: 4px 0;

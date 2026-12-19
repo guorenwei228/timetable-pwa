@@ -1,5 +1,5 @@
 // 每次应用发布同步更新 index.html 的 app-version 和这里的版本。
-const VERSION = '0.3.0'
+const VERSION = '0.4.0'
 const HOME = self.registration.scope
 const CACHE_PREFIX = `timetable-pwa:${encodeURIComponent(HOME)}:`
 const CACHE_NAME = CACHE_PREFIX + VERSION

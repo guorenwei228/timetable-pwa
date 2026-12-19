@@ -7,12 +7,12 @@ function makeElement(tag, text) {
   return el
 }
 
-function slotButton(day, period, part, course) {
+function slotButton(day, period, part, course, source) {
   const button = document.createElement('button')
   button.type = 'button'
   button.dataset.part = part
-  button.setAttribute('aria-haspopup', 'dialog')
-  const time = slot(period, part)
+  if (!source || course) button.setAttribute('aria-haspopup', 'dialog')
+  const time = slot(period, source && !course && part === 'full' ? source.part : part)
   const when = `${weekdays[day - 1]}第${time.label}节，${time.start} 至 ${time.end}`
   if (course) {
     button.className = 'course-card'
@@ -21,21 +21,23 @@ function slotButton(day, period, part, course) {
     button.append(makeElement('strong', course.name))
     if (course.location) button.append(makeElement('small', course.location))
     button.title = [course.name, course.location, when].filter(Boolean).join(' · ')
-    button.setAttribute('aria-label', '编辑' + button.title)
+    if (course === source) button.classList.add('copy-source')
+    button.setAttribute('aria-label', (course === source ? '复制来源，编辑' : '编辑') + button.title)
   } else {
     button.className = 'slot-empty'
-    button.setAttribute('aria-label', '添加课程，' + when)
+    if (source) button.setAttribute('aria-describedby', 'copy-title')
+    button.setAttribute('aria-label', (source ? '粘贴到' : '添加课程，') + when)
   }
   return button
 }
 
-function fillCell(cell, day, period, entries) {
+function fillCell(cell, day, period, entries, source) {
   if (!entries.length || entries[0].part === 'full') {
-    cell.replaceChildren(slotButton(day, period, 'full', entries[0]))
+    cell.replaceChildren(slotButton(day, period, 'full', entries[0], source))
     return
   }
   cell.replaceChildren(...['first', 'second'].map(part =>
-    slotButton(day, period, part, entries.find(c => c.part === part))
+    slotButton(day, period, part, entries.find(c => c.part === part), source)
   ))
 }
 
@@ -79,11 +81,11 @@ export function createTimetable(table, onSlot) {
   const label = document.querySelector('#week-label')
   const range = document.querySelector('#date-range')
   let previous
-  return function render(monday, today, term, courses) {
+  return function render(monday, today, term, courses, source) {
     // 窗口重新获得焦点时保留按钮和键盘焦点。
     if (previous && previous.monday === monday && previous.today === today &&
-        previous.term === term && previous.courses === courses) return
-    previous = { monday, today, term, courses }
+        previous.term === term && previous.courses === courses && previous.source === source) return
+    previous = { monday, today, term, courses, source }
     const week = termLabel(monday, term)
     label.hidden = !week
     label.classList.toggle('term-status', week === '未开学' || week === '学期已结束')
@@ -105,7 +107,7 @@ export function createTimetable(table, onSlot) {
       else th.removeAttribute('aria-current')
       rows.forEach((row, j) => {
         row[i].classList.toggle('is-today', current)
-        fillCell(row[i], i + 1, j + 1, visible.filter(c => c.day === i + 1 && c.period === j + 1))
+        fillCell(row[i], i + 1, j + 1, visible.filter(c => c.day === i + 1 && c.period === j + 1), source)
       })
     })
   }
